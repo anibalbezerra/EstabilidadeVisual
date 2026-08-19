@@ -9,6 +9,7 @@ from typing import Any, Dict, List
 
 from material_visual_dataset.classification.classifier import classify_structure, score_structure
 from material_visual_dataset.config.colors import PALETTE
+from material_visual_dataset.config.settings import load_teachable_machine_config
 from material_visual_dataset.rendering.renderer import render_structure
 from material_visual_dataset.structures.templates import NaClTemplate, PerovskiteTemplate, SquareTemplate
 
@@ -68,18 +69,29 @@ def generate_dataset(n: int = 50, seed: int = 12345, output_dir: str | Path = "d
 
 
 def generate_teachable_machine_dataset(
-    n: int = 240,
-    seed: int = 12345,
-    output_dir: str | Path = "dataset/teachable_machine",
-    validation_fraction: float = 0.2,
+    n: int | None = None,
+    seed: int | None = None,
+    output_dir: str | Path | None = None,
+    validation_fraction: float | None = None,
+    config_path: str | Path | None = None,
 ) -> dict[str, dict[str, list[Path]]]:
+    config = load_teachable_machine_config(config_path)
+    if n is None:
+        n = config.total_images
+    if seed is None:
+        seed = config.seed
+    if output_dir is None:
+        output_dir = config.output_dir
+    if validation_fraction is None:
+        validation_fraction = config.validation_fraction
+
     rng = random.Random(seed)
     root_dir = Path(output_dir)
-    if root_dir.exists():
+    if config.overwrite_existing and root_dir.exists():
         shutil.rmtree(root_dir)
     root_dir.mkdir(parents=True, exist_ok=True)
 
-    label_order = ["estavel", "limitrofe", "instavel"]
+    label_order = list(config.label_order)
     split_names = ["train", "validation"]
     result: dict[str, dict[str, list[Path]]] = {split: {label: [] for label in label_order} for split in split_names}
 
@@ -90,8 +102,8 @@ def generate_teachable_machine_dataset(
     if n <= 0:
         return result
 
-    base = n // 3
-    extra = n % 3
+    base = n // len(label_order)
+    extra = n % len(label_order)
     per_class = {label: base + (1 if idx < extra else 0) for idx, label in enumerate(label_order)}
 
     for label in label_order:
@@ -115,14 +127,14 @@ def generate_teachable_machine_dataset(
             record = _generate_structure_record_for_class(template, f"{label}_{sample_idx:04d}", rng, seed=seed, target_class=target_class)
             samples.append(record)
 
-        for sample_idx, record in enumerate(samples[:train_count]):
+        for record in samples[:train_count]:
             img = root_dir / "train" / label / f"{record['id']}.png"
-            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=False)
+            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=config.include_reference)
             result["train"][label].append(img)
 
-        for sample_idx, record in enumerate(samples[train_count:train_count + validation_count], start=train_count):
+        for record in samples[train_count:train_count + validation_count]:
             img = root_dir / "validation" / label / f"{record['id']}.png"
-            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=False)
+            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=config.include_reference)
             result["validation"][label].append(img)
 
     return result

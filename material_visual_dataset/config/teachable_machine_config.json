@@ -1,0 +1,11 @@
+{
+  "output_dir": "dataset/teachable_machine",
+  "total_images": 240,
+  "images_per_class": null,
+  "validation_fraction": 0.2,
+  "seed": 42,
+  "label_order": ["estavel", "limitrofe", "instavel"],
+  "overwrite_existing": true,
+  "include_reference": false,
+  "file_format": "png"
+}
