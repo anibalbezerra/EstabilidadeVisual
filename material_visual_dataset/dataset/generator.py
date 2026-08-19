@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import json
 import random
+import shutil
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -66,6 +67,168 @@ def generate_dataset(n: int = 50, seed: int = 12345, output_dir: str | Path = "d
     return all_records
 
 
+def generate_teachable_machine_dataset(
+    n: int = 240,
+    seed: int = 12345,
+    output_dir: str | Path = "dataset/teachable_machine",
+    validation_fraction: float = 0.2,
+) -> dict[str, dict[str, list[Path]]]:
+    rng = random.Random(seed)
+    root_dir = Path(output_dir)
+    if root_dir.exists():
+        shutil.rmtree(root_dir)
+    root_dir.mkdir(parents=True, exist_ok=True)
+
+    label_order = ["estavel", "limitrofe", "instavel"]
+    split_names = ["train", "validation"]
+    result: dict[str, dict[str, list[Path]]] = {split: {label: [] for label in label_order} for split in split_names}
+
+    for split_dir in split_names:
+        for label in label_order:
+            (root_dir / split_dir / label).mkdir(parents=True, exist_ok=True)
+
+    if n <= 0:
+        return result
+
+    base = n // 3
+    extra = n % 3
+    per_class = {label: base + (1 if idx < extra else 0) for idx, label in enumerate(label_order)}
+
+    for label in label_order:
+        target_class = {
+            "estavel": "ESTÁVEL",
+            "limitrofe": "LIMÍTROFE",
+            "instavel": "INSTÁVEL",
+        }[label]
+        total = max(per_class[label], 1)
+        train_count = max(1, int(round(total * (1.0 - validation_fraction)))) if total > 1 else 1
+        validation_count = total - train_count
+        if total == 1:
+            train_count = 1
+            validation_count = 0
+        if validation_count < 0:
+            validation_count = 0
+
+        samples = []
+        for sample_idx in range(total):
+            template = rng.choice([SquareTemplate(), NaClTemplate(), PerovskiteTemplate()])
+            record = _generate_structure_record_for_class(template, f"{label}_{sample_idx:04d}", rng, seed=seed, target_class=target_class)
+            samples.append(record)
+
+        for sample_idx, record in enumerate(samples[:train_count]):
+            img = root_dir / "train" / label / f"{record['id']}.png"
+            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=False)
+            result["train"][label].append(img)
+
+        for sample_idx, record in enumerate(samples[train_count:train_count + validation_count], start=train_count):
+            img = root_dir / "validation" / label / f"{record['id']}.png"
+            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=False)
+            result["validation"][label].append(img)
+
+    return result
+
+
+def _generate_structure_record_for_class(template, idx: int | str, rng: random.Random, *, seed: int, target_class: str):
+    template_name = template.name
+    site_records = []
+    score_terms = []
+
+    if target_class == "ESTÁVEL":
+        pos_error_range = (0.0, 0.035)
+        radius_error_range = (0.0, 0.08)
+        species_valid = True
+    elif target_class == "LIMÍTROFE":
+        pos_error_range = (0.04, 0.12)
+        radius_error_range = (0.08, 0.18)
+        species_valid = None
+    else:
+        pos_error_range = (0.14, 0.26)
+        radius_error_range = (0.20, 0.38)
+        species_valid = None
+
+    for site in template.sites:
+        allowed = site.allowed_species
+        actual_species = rng.choice(allowed)
+
+        if target_class == "ESTÁVEL":
+            pos_error = rng.uniform(*pos_error_range)
+            radius_error = rng.uniform(*radius_error_range)
+            species_valid = True
+            actual_species = rng.choice(allowed)
+        elif target_class == "LIMÍTROFE":
+            pos_error = rng.uniform(*pos_error_range)
+            radius_error = rng.uniform(*radius_error_range)
+            species_valid = rng.random() < 0.9
+            if not species_valid:
+                actual_species = rng.choice([s for s in list(PALETTE.keys()) if s not in allowed]) or rng.choice(list(PALETTE.keys()))
+            else:
+                actual_species = rng.choice(allowed)
+        else:
+            pos_error = rng.uniform(*pos_error_range)
+            radius_error = rng.uniform(*radius_error_range)
+            species_valid = rng.random() < 0.5
+            if not species_valid:
+                actual_species = rng.choice([s for s in list(PALETTE.keys()) if s not in allowed]) or rng.choice(list(PALETTE.keys()))
+            else:
+                actual_species = rng.choice(allowed)
+
+        pos_shift = rng.choice([-1.0, 1.0]) * pos_error
+        radius_factor = radius_error if rng.random() < 0.5 else -radius_error
+        radius_actual = site.radius_ideal * (1 + radius_factor)
+
+        site_records.append({
+            "site_id": site.id,
+            "site_type": site.site_type,
+            "ideal_position": [site.x, site.y],
+            "actual_position": [site.x + pos_shift, site.y + pos_shift * 0.4],
+            "radius_ideal": site.radius_ideal,
+            "radius_min": site.radius_min,
+            "radius_max": site.radius_max,
+            "radius_actual": radius_actual,
+            "allowed_species": allowed,
+            "actual_species": actual_species,
+            "position_error": pos_error,
+            "radius_error": abs(radius_actual - site.radius_ideal) / max(site.radius_ideal, 1e-6),
+            "species_valid": species_valid,
+        })
+
+        score_terms.append((
+            pos_error,
+            abs(radius_actual - site.radius_ideal) / max(site.radius_ideal, 1e-6),
+            species_valid,
+            False,
+            False,
+            0.0,
+        ))
+
+    score = score_structure(
+        position_error=max(item[0] for item in score_terms) if score_terms else 0.0,
+        radius_error=max(item[1] for item in score_terms) if score_terms else 0.0,
+        species_valid=all(item[2] for item in score_terms),
+        vacancy=False,
+        extra_atom=False,
+        global_distortion=0.0,
+    )
+    label = classify_structure(score)
+    record = {
+        "id": f"{template_name}_{idx:05d}" if isinstance(idx, int) else f"{template_name}_{idx}",
+        "template": template_name,
+        "seed": seed,
+        "expected_class": label,
+        "classification_score": round(score, 4),
+        "sites": site_records,
+        "perturbations": {
+            "displacement": max(site["position_error"] for site in site_records),
+            "radius_variation": max(site["radius_error"] for site in site_records),
+            "global_distortion": 0.0,
+            "vacancies": 0,
+            "extra_atoms": 0,
+            "substitutions": sum(1 for site in site_records if not site["species_valid"]),
+        },
+    }
+    return record
+
+
 def _generate_structure_record(template, idx: int, rng: random.Random, *, seed: int):
     template_name = template.name
     site_records = []
@@ -73,6 +236,88 @@ def _generate_structure_record(template, idx: int, rng: random.Random, *, seed: 
 
     class_targets = ["ESTÁVEL", "LIMÍTROFE", "INSTÁVEL"]
     target_class = rng.choices(class_targets, weights=[0.5, 0.35, 0.15], k=1)[0]
+
+    for site in template.sites:
+        allowed = site.allowed_species
+        actual_species = rng.choice(allowed)
+
+        if target_class == "ESTÁVEL":
+            pos_error = rng.uniform(0.0, 0.035)
+            radius_error = rng.uniform(0.0, 0.08)
+            species_valid = True
+            actual_species = rng.choice(allowed)
+        elif target_class == "LIMÍTROFE":
+            pos_error = rng.uniform(0.04, 0.12)
+            radius_error = rng.uniform(0.08, 0.18)
+            species_valid = rng.random() < 0.9
+            if not species_valid:
+                actual_species = rng.choice([s for s in list(PALETTE.keys()) if s not in allowed]) or rng.choice(list(PALETTE.keys()))
+            else:
+                actual_species = rng.choice(allowed)
+        else:
+            pos_error = rng.uniform(0.14, 0.26)
+            radius_error = rng.uniform(0.20, 0.38)
+            species_valid = rng.random() < 0.5
+            if not species_valid:
+                actual_species = rng.choice([s for s in list(PALETTE.keys()) if s not in allowed]) or rng.choice(list(PALETTE.keys()))
+            else:
+                actual_species = rng.choice(allowed)
+
+        pos_shift = rng.choice([-1.0, 1.0]) * pos_error
+        radius_factor = radius_error if rng.random() < 0.5 else -radius_error
+        radius_actual = site.radius_ideal * (1 + radius_factor)
+
+        site_records.append({
+            "site_id": site.id,
+            "site_type": site.site_type,
+            "ideal_position": [site.x, site.y],
+            "actual_position": [site.x + pos_shift, site.y + pos_shift * 0.4],
+            "radius_ideal": site.radius_ideal,
+            "radius_min": site.radius_min,
+            "radius_max": site.radius_max,
+            "radius_actual": radius_actual,
+            "allowed_species": allowed,
+            "actual_species": actual_species,
+            "position_error": pos_error,
+            "radius_error": abs(radius_actual - site.radius_ideal) / max(site.radius_ideal, 1e-6),
+            "species_valid": species_valid,
+        })
+
+        score_terms.append((
+            pos_error,
+            abs(radius_actual - site.radius_ideal) / max(site.radius_ideal, 1e-6),
+            species_valid,
+            False,
+            False,
+            0.0,
+        ))
+
+    score = score_structure(
+        position_error=max(item[0] for item in score_terms) if score_terms else 0.0,
+        radius_error=max(item[1] for item in score_terms) if score_terms else 0.0,
+        species_valid=all(item[2] for item in score_terms),
+        vacancy=False,
+        extra_atom=False,
+        global_distortion=0.0,
+    )
+    label = classify_structure(score)
+    record = {
+        "id": f"{template_name}_{idx:05d}",
+        "template": template_name,
+        "seed": seed,
+        "expected_class": label,
+        "classification_score": round(score, 4),
+        "sites": site_records,
+        "perturbations": {
+            "displacement": max(site["position_error"] for site in site_records),
+            "radius_variation": max(site["radius_error"] for site in site_records),
+            "global_distortion": 0.0,
+            "vacancies": 0,
+            "extra_atoms": 0,
+            "substitutions": sum(1 for site in site_records if not site["species_valid"]),
+        },
+    }
+    return record
 
     for site in template.sites:
         allowed = site.allowed_species

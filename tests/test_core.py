@@ -1,8 +1,9 @@
 import json
+from pathlib import Path
 
 from material_visual_dataset.classification.classifier import classify_structure, score_structure
 from material_visual_dataset.config.colors import PALETTE
-from material_visual_dataset.dataset.generator import generate_dataset
+from material_visual_dataset.dataset.generator import generate_dataset, generate_teachable_machine_dataset
 from material_visual_dataset.structures.sites import Site, Species
 from material_visual_dataset.structures.templates import NaClTemplate, PerovskiteTemplate, SquareTemplate
 
@@ -69,3 +70,25 @@ def test_dataset_has_unstable_examples():
 
     assert "INSTÁVEL" in labels
     assert len([r for r in data if r["expected_class"] == "INSTÁVEL"]) > 0
+
+
+def test_teachable_machine_dataset_exports_clean_labeled_images():
+    output_dir = "/tmp/material_visual_dataset_tm_test"
+    result = generate_teachable_machine_dataset(n=6, seed=21, output_dir=output_dir)
+
+    assert isinstance(result, dict)
+    assert set(result) == {"train", "validation"}
+
+    for split_name, class_map in result.items():
+        assert set(class_map) == {"estavel", "limitrofe", "instavel"}
+        for label, image_paths in class_map.items():
+            assert image_paths or split_name == "validation"
+            assert all(path.exists() for path in image_paths)
+            assert all(path.suffix.lower() == ".png" for path in image_paths)
+
+    top_dirs = {p.name for p in Path(output_dir).iterdir() if p.is_dir()}
+    assert top_dirs == {"train", "validation"}
+
+    for split_name in ("train", "validation"):
+        split_subdirs = {p.name for p in (Path(output_dir) / split_name).iterdir() if p.is_dir()}
+        assert split_subdirs == {"estavel", "limitrofe", "instavel"}

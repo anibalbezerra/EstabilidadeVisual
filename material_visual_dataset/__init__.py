@@ -5,5 +5,6 @@ __all__ = [
     "Site",
     "Template",
     "generate_dataset",
+    "generate_teachable_machine_dataset",
     "render_structure",
 ]

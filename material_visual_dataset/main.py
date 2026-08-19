@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from material_visual_dataset.dataset.generator import generate_dataset
+from material_visual_dataset.dataset.generator import generate_dataset, generate_teachable_machine_dataset
 from material_visual_dataset.dataset.split import random_split
 from material_visual_dataset.validation.contact_sheet import generate_contact_sheet
 
@@ -23,7 +23,14 @@ def main():
     gallery_path = output_dir / "gallery" / "validation_contact_sheet.png"
     generate_contact_sheet(records[:15], gallery_path, base_dir=output_dir)
 
+    teachable_dir = output_dir / "teachable_machine"
+    tm_dataset = generate_teachable_machine_dataset(n=240, seed=42, output_dir=teachable_dir, validation_fraction=0.2)
+    counts = {
+        "train": {label: len(paths) for label, paths in tm_dataset["train"].items()},
+        "validation": {label: len(paths) for label, paths in tm_dataset["validation"].items()},
+    }
     print(f"Generated {len(records)} images in {output_dir}")
+    print(f"Generated clean Teachable Machine dataset in {teachable_dir}: {counts}")
 
 
 if __name__ == "__main__":

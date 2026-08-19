@@ -1,52 +1,55 @@
 # EstabilidadeVisual
 
-Framework para geração automática de imagens de estruturas cristalinas em estilo educacional para classificação visual de estabilidade.
+Gerador de imagens de estruturas cristalinas para classificação visual de estabilidade.
 
-## Objetivo
-
-Este projeto gera imagens 2D em que cada sítio cristalográfico é representado por:
-
-- um molde ideal discreto em background;
-- um anel de tolerância colorido por espécie aceitável;
-- um átomo real sobreposto no centro do sítio;
-- comparação visual direta de posição, tamanho e espécie.
-
-A ideia é tornar a atividade intuitiva e adequada para sala de aula, sem exigir conhecimento prévio de cristalografia.
-
-## Estrutura
-
-- `material_visual_dataset/config` — paleta e configurações gerais;
-- `material_visual_dataset/structures` — espécies, sítios e templates;
-- `material_visual_dataset/classification` — regra visual de classificação;
-- `material_visual_dataset/rendering` — desenho dos anéis e dos átomos;
-- `material_visual_dataset/dataset` — geração e splits do dataset;
-- `material_visual_dataset/validation` — debug e gallery;
-- `tests` — testes básicos.
-
-## Instalação com uv
+## Gerar dataset limpo para Teachable Machine
 
 ```bash
 cd /c/Users/aniba/EstabilidadeVisual
-uv venv
-uv pip install -e .
-```
-
-## Uso rápido
-
-```bash
 uv run python -m material_visual_dataset.main
 ```
 
-## Gerar dataset
+Isso cria um dataset pronto para importação em pastas por classe:
+
+```text
+dataset/
+  teachable_machine/
+    train/
+      estavel/
+      limitrofe/
+      instavel/
+    validation/
+      estavel/
+      limitrofe/
+      instavel/
+```
+
+As imagens exportadas não incluem o anel de referência; elas contêm apenas a estrutura real perturbada, ideal para o Google Teachable Machine aprender a diferença entre classes.
+
+## Importação no Google Teachable Machine
+
+1. Abra o Teachable Machine.
+2. Selecione "Image Project".
+3. Clique em "Upload" e escolha a pasta `dataset/teachable_machine`.
+4. O projeto reconhecerá automaticamente as pastas `train` e `validation`.
+5. Use `estavel`, `limitrofe` e `instavel` como rótulos.
+
+## Geração programática
 
 ```python
-from material_visual_dataset.dataset.generator import generate_dataset
+from material_visual_dataset.dataset.generator import generate_teachable_machine_dataset
 
-records = generate_dataset(n=100, seed=123, output_dir="dataset")
-print(records[0]["expected_class"])
+split = generate_teachable_machine_dataset(
+    n=240,
+    seed=42,
+    output_dir="dataset/teachable_machine",
+    validation_fraction=0.2,
+)
+
+print(split["train"]["estavel"][0])
 ```
 
 ## Observações
 
-- A classificação aqui é uma regra visual didática, não uma modelagem termodinâmica rigorosa.
-- O renderer é modular e preparado para extensões com outros templates e estruturas reais no futuro.
+- O dataset de treino e validação é balanceado por classe.
+- O gerador original com a galeria didática continua disponível para inspeção visual.
