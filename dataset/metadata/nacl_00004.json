@@ -1,0 +1,343 @@
+{
+  "id": "nacl_00004",
+  "template": "nacl",
+  "seed": 42,
+  "expected_class": "INSTÁVEL",
+  "classification_score": 0.5695,
+  "sites": [
+    {
+      "site_id": 0,
+      "site_type": "A",
+      "ideal_position": [
+        0.16,
+        0.16
+      ],
+      "actual_position": [
+        0.20754606371935058,
+        0.17901842548774025
+      ],
+      "radius_ideal": 19.0,
+      "radius_min": 15.0,
+      "radius_max": 22.5,
+      "radius_actual": 16.227932775922138,
+      "allowed_species": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "green",
+      "position_error": 0.04754606371935058,
+      "radius_error": 0.14589827495146643,
+      "species_valid": true
+    },
+    {
+      "site_id": 1,
+      "site_type": "A",
+      "ideal_position": [
+        0.16,
+        0.4
+      ],
+      "actual_position": [
+        0.25386916378346414,
+        0.43754766551338564
+      ],
+      "radius_ideal": 19.0,
+      "radius_min": 15.0,
+      "radius_max": 22.5,
+      "radius_actual": 15.610086098404663,
+      "allowed_species": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "green",
+      "position_error": 0.0938691637834641,
+      "radius_error": 0.17841652113659667,
+      "species_valid": true
+    },
+    {
+      "site_id": 2,
+      "site_type": "A",
+      "ideal_position": [
+        0.16,
+        0.64
+      ],
+      "actual_position": [
+        0.10010749328637715,
+        0.6160429973145509
+      ],
+      "radius_ideal": 19.0,
+      "radius_min": 15.0,
+      "radius_max": 22.5,
+      "radius_actual": 20.88139692603754,
+      "allowed_species": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "green",
+      "position_error": 0.05989250671362285,
+      "radius_error": 0.09902089084408099,
+      "species_valid": true
+    },
+    {
+      "site_id": 3,
+      "site_type": "A",
+      "ideal_position": [
+        0.4,
+        0.16
+      ],
+      "actual_position": [
+        0.29004112367435364,
+        0.11601644946974145
+      ],
+      "radius_ideal": 19.0,
+      "radius_min": 15.0,
+      "radius_max": 22.5,
+      "radius_actual": 20.66323128791115,
+      "allowed_species": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "yellow",
+      "position_error": 0.10995887632564638,
+      "radius_error": 0.08753848883742889,
+      "species_valid": true
+    },
+    {
+      "site_id": 4,
+      "site_type": "A",
+      "ideal_position": [
+        0.4,
+        0.4
+      ],
+      "actual_position": [
+        0.29311779319360387,
+        0.3572471172774416
+      ],
+      "radius_ideal": 19.0,
+      "radius_min": 15.0,
+      "radius_max": 22.5,
+      "radius_actual": 22.36109288884103,
+      "allowed_species": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "red",
+      "position_error": 0.10688220680639615,
+      "radius_error": 0.17689962572847517,
+      "species_valid": false
+    },
+    {
+      "site_id": 5,
+      "site_type": "A",
+      "ideal_position": [
+        0.4,
+        0.64
+      ],
+      "actual_position": [
+        0.3429002160640655,
+        0.6171600864256261
+      ],
+      "radius_ideal": 19.0,
+      "radius_min": 15.0,
+      "radius_max": 22.5,
+      "radius_actual": 16.718023444156042,
+      "allowed_species": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "green",
+      "position_error": 0.05709978393593453,
+      "radius_error": 0.12010402925494515,
+      "species_valid": true
+    },
+    {
+      "site_id": 6,
+      "site_type": "A",
+      "ideal_position": [
+        0.64,
+        0.16
+      ],
+      "actual_position": [
+        0.7541214458847467,
+        0.20564857835389866
+      ],
+      "radius_ideal": 19.0,
+      "radius_min": 15.0,
+      "radius_max": 22.5,
+      "radius_actual": 22.011745777908832,
+      "allowed_species": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "yellow",
+      "position_error": 0.11412144588474665,
+      "radius_error": 0.15851293567941221,
+      "species_valid": true
+    },
+    {
+      "site_id": 7,
+      "site_type": "A",
+      "ideal_position": [
+        0.64,
+        0.4
+      ],
+      "actual_position": [
+        0.697416071873134,
+        0.4229664287492536
+      ],
+      "radius_ideal": 19.0,
+      "radius_min": 15.0,
+      "radius_max": 22.5,
+      "radius_actual": 20.63111825481387,
+      "allowed_species": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "blue",
+      "position_error": 0.057416071873133995,
+      "radius_error": 0.08584832920073002,
+      "species_valid": true
+    },
+    {
+      "site_id": 8,
+      "site_type": "A",
+      "ideal_position": [
+        0.64,
+        0.64
+      ],
+      "actual_position": [
+        0.5618569186312852,
+        0.6087427674525141
+      ],
+      "radius_ideal": 19.0,
+      "radius_min": 15.0,
+      "radius_max": 22.5,
+      "radius_actual": 15.733164451419057,
+      "allowed_species": [
+        "blue",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "blue",
+      "position_error": 0.07814308136871478,
+      "radius_error": 0.17193871308320752,
+      "species_valid": true
+    },
+    {
+      "site_id": 9,
+      "site_type": "B",
+      "ideal_position": [
+        0.42,
+        0.42
+      ],
+      "actual_position": [
+        0.33239719148399777,
+        0.3849588765935991
+      ],
+      "radius_ideal": 14.5,
+      "radius_min": 11.0,
+      "radius_max": 17.5,
+      "radius_actual": 12.36094179727407,
+      "allowed_species": [
+        "red",
+        "purple",
+        "cyan"
+      ],
+      "actual_species": "red",
+      "position_error": 0.0876028085160022,
+      "radius_error": 0.147521255360409,
+      "species_valid": true
+    },
+    {
+      "site_id": 10,
+      "site_type": "B",
+      "ideal_position": [
+        0.42,
+        0.58
+      ],
+      "actual_position": [
+        0.5095505208265683,
+        0.6158202083306272
+      ],
+      "radius_ideal": 14.5,
+      "radius_min": 11.0,
+      "radius_max": 17.5,
+      "radius_actual": 12.732123872762985,
+      "allowed_species": [
+        "red",
+        "purple",
+        "cyan"
+      ],
+      "actual_species": "cyan",
+      "position_error": 0.08955052082656824,
+      "radius_error": 0.12192249153358724,
+      "species_valid": true
+    },
+    {
+      "site_id": 11,
+      "site_type": "B",
+      "ideal_position": [
+        0.58,
+        0.42
+      ],
+      "actual_position": [
+        0.6735780779815863,
+        0.4574312311926345
+      ],
+      "radius_ideal": 14.5,
+      "radius_min": 11.0,
+      "radius_max": 17.5,
+      "radius_actual": 16.115566601053587,
+      "allowed_species": [
+        "red",
+        "purple",
+        "cyan"
+      ],
+      "actual_species": "red",
+      "position_error": 0.09357807798158632,
+      "radius_error": 0.1114183862795577,
+      "species_valid": true
+    },
+    {
+      "site_id": 12,
+      "site_type": "B",
+      "ideal_position": [
+        0.58,
+        0.58
+      ],
+      "actual_position": [
+        0.5392547634492603,
+        0.5637019053797041
+      ],
+      "radius_ideal": 14.5,
+      "radius_min": 11.0,
+      "radius_max": 17.5,
+      "radius_actual": 12.439319079535014,
+      "allowed_species": [
+        "red",
+        "purple",
+        "cyan"
+      ],
+      "actual_species": "red",
+      "position_error": 0.040745236550739715,
+      "radius_error": 0.14211592554930935,
+      "species_valid": true
+    }
+  ],
+  "perturbations": {
+    "displacement": 0.11412144588474665,
+    "radius_variation": 0.17841652113659667,
+    "global_distortion": 0.0,
+    "vacancies": 0,
+    "extra_atoms": 0,
+    "substitutions": 1
+  },
+  "image_path": "images\\nacl_00004.png"
+}

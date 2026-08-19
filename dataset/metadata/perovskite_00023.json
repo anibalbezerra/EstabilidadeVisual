@@ -1,0 +1,147 @@
+{
+  "id": "perovskite_00023",
+  "template": "perovskite",
+  "seed": 42,
+  "expected_class": "INSTÁVEL",
+  "classification_score": 1.0312,
+  "sites": [
+    {
+      "site_id": 0,
+      "site_type": "A",
+      "ideal_position": [
+        0.16,
+        0.16
+      ],
+      "actual_position": [
+        0.3539680444381088,
+        0.23758721777524353
+      ],
+      "radius_ideal": 17.5,
+      "radius_min": 14.0,
+      "radius_max": 21.0,
+      "radius_actual": 11.449079859251391,
+      "allowed_species": [
+        "blue",
+        "cyan",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "black",
+      "position_error": 0.19396804443810878,
+      "radius_error": 0.34576686518563476,
+      "species_valid": false
+    },
+    {
+      "site_id": 1,
+      "site_type": "A",
+      "ideal_position": [
+        0.84,
+        0.16
+      ],
+      "actual_position": [
+        0.645937226918189,
+        0.08237489076727561
+      ],
+      "radius_ideal": 17.5,
+      "radius_min": 14.0,
+      "radius_max": 21.0,
+      "radius_actual": 23.554545455666254,
+      "allowed_species": [
+        "blue",
+        "cyan",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "orange",
+      "position_error": 0.19406277308181097,
+      "radius_error": 0.34597402603807165,
+      "species_valid": false
+    },
+    {
+      "site_id": 2,
+      "site_type": "A",
+      "ideal_position": [
+        0.16,
+        0.84
+      ],
+      "actual_position": [
+        0.4189183227176265,
+        0.9435673290870505
+      ],
+      "radius_ideal": 17.5,
+      "radius_min": 14.0,
+      "radius_max": 21.0,
+      "radius_actual": 12.34918405751395,
+      "allowed_species": [
+        "blue",
+        "cyan",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "black",
+      "position_error": 0.2589183227176265,
+      "radius_error": 0.29433233957063143,
+      "species_valid": false
+    },
+    {
+      "site_id": 3,
+      "site_type": "A",
+      "ideal_position": [
+        0.84,
+        0.84
+      ],
+      "actual_position": [
+        0.6509476723303216,
+        0.7643790689321286
+      ],
+      "radius_ideal": 17.5,
+      "radius_min": 14.0,
+      "radius_max": 21.0,
+      "radius_actual": 22.065856512550475,
+      "allowed_species": [
+        "blue",
+        "cyan",
+        "green",
+        "yellow"
+      ],
+      "actual_species": "black",
+      "position_error": 0.18905232766967844,
+      "radius_error": 0.26090608643145574,
+      "species_valid": false
+    },
+    {
+      "site_id": 4,
+      "site_type": "B",
+      "ideal_position": [
+        0.5,
+        0.5
+      ],
+      "actual_position": [
+        0.7214055213808097,
+        0.5885622085523239
+      ],
+      "radius_ideal": 14.5,
+      "radius_min": 11.0,
+      "radius_max": 18.0,
+      "radius_actual": 18.141623601821877,
+      "allowed_species": [
+        "red",
+        "purple",
+        "orange"
+      ],
+      "actual_species": "green",
+      "position_error": 0.2214055213808097,
+      "radius_error": 0.25114645529806046,
+      "species_valid": false
+    }
+  ],
+  "perturbations": {
+    "displacement": 0.2589183227176265,
+    "radius_variation": 0.34597402603807165,
+    "global_distortion": 0.0,
+    "vacancies": 0,
+    "extra_atoms": 0,
+    "substitutions": 5
+  },
+  "image_path": "images\\perovskite_00023.png"
+}
