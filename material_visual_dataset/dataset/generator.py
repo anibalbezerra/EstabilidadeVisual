@@ -74,6 +74,7 @@ def generate_teachable_machine_dataset(
     output_dir: str | Path | None = None,
     validation_fraction: float | None = None,
     config_path: str | Path | None = None,
+    include_reference: bool | None = None,
 ) -> dict[str, dict[str, list[Path]]]:
     config = load_teachable_machine_config(config_path)
     if n is None:
@@ -84,6 +85,8 @@ def generate_teachable_machine_dataset(
         output_dir = config.output_dir
     if validation_fraction is None:
         validation_fraction = config.validation_fraction
+    if include_reference is None:
+        include_reference = config.include_reference or config.display_reference_rings
 
     rng = random.Random(seed)
     root_dir = Path(output_dir)
@@ -129,12 +132,12 @@ def generate_teachable_machine_dataset(
 
         for record in samples[:train_count]:
             img = root_dir / "train" / label / f"{record['id']}.png"
-            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=config.include_reference)
+            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=include_reference)
             result["train"][label].append(img)
 
         for record in samples[train_count:train_count + validation_count]:
             img = root_dir / "validation" / label / f"{record['id']}.png"
-            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=config.include_reference)
+            render_structure(img, {**record, "expected_class": record["expected_class"]}, include_reference=include_reference)
             result["validation"][label].append(img)
 
     return result

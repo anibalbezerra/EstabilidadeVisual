@@ -31,6 +31,7 @@ class TeachableMachineConfig:
     overwrite_existing: bool = True
     include_reference: bool = False
     file_format: str = "png"
+    display_reference_rings: bool = True
 
 
 SETTINGS = DatasetSettings()
@@ -60,4 +61,5 @@ def load_teachable_machine_config(config_path: str | Path | None = None) -> Teac
         overwrite_existing=bool(data.get("overwrite_existing", TeachableMachineConfig().overwrite_existing)),
         include_reference=bool(data.get("include_reference", TeachableMachineConfig().include_reference)),
         file_format=data.get("file_format", TeachableMachineConfig().file_format),
+        display_reference_rings=bool(data.get("display_reference_rings", TeachableMachineConfig().display_reference_rings)),
     )
