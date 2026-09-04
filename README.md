@@ -5,7 +5,7 @@ Gerador de imagens de estruturas cristalinas para classificação visual de esta
 ## Modo 1: gerar dataset limpo para Teachable Machine
 
 ```bash
-cd /c/Users/aniba/EstabilidadeVisual
+cd C:/Users/aniba/Documents/EstabilidadeVisual_cursoMateriaisML_2026
 uv run python -m material_visual_dataset.main
 ```
 
@@ -26,14 +26,72 @@ dataset/
 
 As imagens exportadas não incluem o anel de referência; elas contêm apenas a estrutura real perturbada, ideal para o Google Teachable Machine aprender a diferença entre classes.
 
+## Como rodar o jogo localmente
+
+### 1) Preparar o ambiente
+
+No diretório do projeto:
+
+```bash
+cd C:/Users/aniba/Documents/EstabilidadeVisual_cursoMateriaisML_2026
+```
+
+Se o ambiente virtual ainda não estiver ativo:
+
+```bash
+. .venv/Scripts/activate
+```
+
+Ou, se preferir criar um ambiente novo com `uv`:
+
+```bash
+uv sync
+```
+
+### 2) Gerar o dataset web pronto para o jogo
+
+```bash
+uv run python tools/prepare_web_dataset.py --source-root dataset/web_dataset_large/train --output-root web_game --number-of-images 80 --seed 42
+```
+
+Isso gera as imagens e os dados em:
+
+```text
+web_game/
+  assets/images/
+  js/data.js
+  questions.json
+```
+
+### 3) Abrir o jogo no navegador
+
+A forma mais simples é servir a pasta localmente:
+
+```bash
+cd C:/Users/aniba/Documents/EstabilidadeVisual_cursoMateriaisML_2026
+python -m http.server 8000
+```
+
+Depois abra no navegador:
+
+```text
+http://localhost:8000/web_game/index.html
+```
+
+### 4) Alternativa rápida para testes locais
+
+Se quiser apenas abrir a página estática sem servidor, também é possível abrir o arquivo diretamente em um navegador, mas a versão recomendada é via `http.server` porque evita problemas de carregamento de assets e caminhos relativos.
+
 ## Modo 2: aplicativo interativo em Streamlit
 
 Para rodar o minigame de classificação manual:
 
 ```bash
-cd /c/Users/aniba/EstabilidadeVisual
-uv run streamlit run streamlit_app.py
+cd C:/Users/aniba/Documents/EstabilidadeVisual_cursoMateriaisML_2026
+uv run python -m streamlit run streamlit_app.py
 ```
+
+> Se o Windows bloquear o executável `streamlit.exe`, use a forma com `python -m streamlit`; ela ignora o launcher bloqueado e inicia o app normalmente.
 
 ### Como funciona o jogo
 
